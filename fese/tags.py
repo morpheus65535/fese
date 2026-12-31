@@ -1,5 +1,6 @@
 from datetime import timedelta
 import logging
+import re
 
 from babelfish import Language
 from babelfish.exceptions import LanguageError
@@ -127,6 +128,10 @@ def _get_language(tags) -> Language:
     last_exc = None
 
     if og_lang is not None:
+        # Codes only: longer values are cut to 2 letters below, so "Swedish" would be Swahili
+        if re.fullmatch(r"[a-zA-Z]{2}([-_].*)?|[a-zA-Z]{3}", og_lang):
+            og_lang = og_lang.lower()
+
         if og_lang in _extra_languages:
             extra = _extra_languages[og_lang]
             title = tags.get("title", "n/a").lower()

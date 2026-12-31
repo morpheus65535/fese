@@ -62,6 +62,26 @@ def test_get_language_iso639_2t_codes(alpha3t, expected_alpha3b):
 
 
 @pytest.mark.parametrize(
+    "code,expected_alpha3",
+    [("FR", "fra"), ("FRE", "fra"), ("FRA", "fra"), ("Eng", "eng"), ("ZH-Hans", "zho")],
+)
+def test_get_language_ignores_code_case(code, expected_alpha3):
+    assert tags._get_language({"language": code}).alpha3 == expected_alpha3
+
+
+def test_get_language_uppercase_code_w_custom_language():
+    lang = tags._get_language({"language": "POR", "title": "Brazilian"})
+    assert (lang.alpha3, lang.country) == ("por", "BR")
+
+
+@pytest.mark.parametrize("value", ["Swedish", "Estonian", "FIL-PH"])
+def test_get_language_does_not_guess_from_longer_values(value):
+    """The first 2 letters are the codes of Swahili, Spanish and Finnish."""
+    with pytest.raises(LanguageNotFound):
+        tags._get_language({"language": value})
+
+
+@pytest.mark.parametrize(
     "tags_dict",
     [
         {
